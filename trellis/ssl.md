@@ -76,7 +76,7 @@ Certificates are requested and renewed by Nginx itself, using its [ACME module](
 
 Certificates and keys are stored in `/var/lib/nginx/acme`.
 
-After applying the Nginx config, provisioning waits for each Let's Encrypt site to serve a valid certificate for all of its hosts. If a certificate isn't issued within `acme_certificate_timeout` seconds (default: `120`), provisioning fails and shows the ACME errors from Nginx's error log. See [Troubleshooting Let's Encrypt](#troubleshooting-let-s-encrypt).
+After applying the Nginx config, provisioning waits for each Let's Encrypt site to serve a valid certificate for all of its hosts. If a certificate isn't issued within `acme_certificate_timeout` seconds (default: `120`), provisioning fails and shows the recent errors from Nginx's error log. See [Troubleshooting Let's Encrypt](#troubleshooting-let-s-encrypt).
 
 #### Key types
 
