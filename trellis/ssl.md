@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-05-03 12:00
+date_modified: 2026-12-04 12:00
 date_published: 2015-09-06 07:42
 description: Enable HTTPS in Trellis with automatic Let's Encrypt certificates, manually provided SSL certificates, or self-signed certificates for local development.
 title: SSL Certificates in Trellis
@@ -56,7 +56,7 @@ example.com:
 
 ### Let's Encrypt
 
-[Let's Encrypt](https://letsencrypt.org/) (LE) is a new Certificate Authority that is free, automated, and open.
+[Let's Encrypt](https://letsencrypt.org/) (LE) is a Certificate Authority that is free, automated, and open.
 
 Unless you already have an SSL certificate purchased, Let's Encrypt should be your provider choice. Let's Encrypt is appropriate for your production and staging environments, but not for development (see [DNS records](#dns-records)).
 
@@ -72,11 +72,21 @@ example.com:
     provider: letsencrypt
 ```
 
-There is one main difference between LE and other certificate authorities: their certificates expire every *90 days*. Trellis automates by running a cron-job so you never have to manually renew them or worry about them expiring like a paid certificate.
+Certificates are requested and renewed by Nginx itself, using its [ACME module](https://nginx.org/en/docs/http/ngx_http_acme_module.html) ([roots/trellis#1634](https://github.com/roots/trellis/pull/1634)). Nginx requests a site's certificate shortly after it starts or reloads with the site's config, and renews it before it expires, so you never have to renew certificates manually. Let's Encrypt certificates are short-lived (90 days, dropping to 64 days in February 2027), and Nginx follows the renewal times Let's Encrypt suggests.
 
-::: warning Note
-Let's Encrypt is ending support for v1 of their ACME protocol. If you are using a Trellis version older than `v1.2.0`, please see [here](https://discourse.roots.io/t/trellis-and-lets-encrypt-v1-end-of-life/16816) for more details.
-:::
+Certificates and keys are stored in `/var/lib/nginx/acme`.
+
+#### Key types
+
+Certificate and account keys default to ECDSA P-384, which Let's Encrypt recommends. To change them:
+
+```yaml
+# group_vars/all/main.yml (example)
+acme_certificate_key_type: ecdsa:384
+acme_account_key_type: ecdsa:384
+```
+
+Valid values are `ecdsa:256`, `ecdsa:384`, `ecdsa:521`, `rsa:2048`, `rsa:3072` and `rsa:4096`. An account key that already exists isn't replaced.
 
 #### DNS records
 
@@ -105,36 +115,23 @@ All you need to do is make sure those DNS records exist and point to the web ser
 
 If you want "www" subdomains to redirect to your canonical domain, they MUST be included in redirects.
 
+::: warning Note
+If any host fails Let's Encrypt's verification, no certificate is issued and the site has no HTTPS, but provisioning still succeeds. Make sure every host's DNS points to the server before adding it, and see [Troubleshooting Let's Encrypt](#troubleshooting-let-s-encrypt) if HTTPS stops working.
+:::
+
 #### Challenges
 
-Let's Encrypt certificate process looks roughly like:
-
-1. Generate private account key
-2. Generate private key for each site (could have multiple domains)
-3. Generate CSR (Certificate Signing Request) for each site (single/multiple domains)
-4. Request certificate from LE by sending them the account key and CSR
-5. LE client creates a "challenge" file in the web root of your site
-6. LE server verifies it can access the challenge file
-7. LE server sends the certificate if the challenge succeeds
-
-The above steps is what Trellis handles automatically.
+Let's Encrypt verifies each host with an HTTP-01 challenge: it requests a token from `http://<host>/.well-known/acme-challenge/` on port 80. Nginx answers these requests itself, before any redirects, so port 80 must stay open to the internet.
 
 #### Multiple servers
 
-Trellis' LE integration is designed by default for a single server. If you have multiple web servers behind a load balancer, you will *not* want this role/process running on all of them since it would generate different private and account keys for each one.
+Trellis' LE integration is designed by default for a single server. If you have multiple web servers behind a load balancer, each server requests and renews its own certificates, and a challenge sent to one server can be routed to another and fail.
 
-This process is beyond the scope of the documentation right now. However, there are two variables which help for this process:
-
-- `letsencrypt_account_key_source_content`
-- `letsencrypt_account_key_source_file`
-
-You can use either of these to manually define an account key's contents or file. If one of these is set, it will be used and none will be automatically generated.
-
-It's also up to you to make sure you've manually registered your account key. See [https://gethttpsforfree.com/](https://gethttpsforfree.com/) for a simple site to do this.
+This process is beyond the scope of the documentation right now.
 
 #### Staging
 
-Let's Encrypt has rate limits for their production/real certificates. While Trellis will prevent these rate limits from being hit, if you want to test out LE integration, you can use their staging server to get a "fake" certificate.
+Let's Encrypt has rate limits for their production/real certificates. If you want to test out LE integration, you can use their staging server to get a "fake" certificate.
 
 ::: warning Note
 Note that browsers will display an error/warning that they don't recognize the Certificate Authority so this should only be used for testing purposes.
@@ -144,20 +141,29 @@ Just set the following variable:
 
 ```yaml
 # in a group_vars file
-letsencrypt_ca: "https://acme-staging-v02.api.letsencrypt.org"
+acme_server: https://acme-staging-v02.api.letsencrypt.org/directory
 ```
+
+`acme_server` replaces `letsencrypt_ca`, which is no longer used.
 
 #### Troubleshooting Let's Encrypt
 
-Trellis versions prior to [Jan 2017](https://github.com/roots/trellis/pull/630) did not detect some changes that should have triggered Let's Encrypt certificate regeneration. The most common example was users adding domain(s) to `site_hosts` (in `wordpress_sites`) and reporting that browsers gave privacy warnings for the new domains. Similar problems occurred for users switching from manual certificates to Let's Encrypt certificates.
+If a site doesn't have a valid certificate:
 
-If you see similar privacy warnings after adjusting your SSL configuration in some way, these troubleshooting steps may help.
+1. Make sure DNS for every host in the site's `site_hosts` points to the server.
+2. Check the end of Nginx's error log on the server for the reason:
 
-1. Update trellis to include [`roots/trellis#630`](https://github.com/roots/trellis/pull/630)
-2. Set ssl `enabled: false` for affected sites in `group_vars/<environment>/wordpress_sites.yml`
-3. Run `ansible-playbook server.yml -e env=<environment> --tags wordpress`
-4. Reset ssl `enabled: true` for applicable sites in `group_vars/<environment>/wordpress_sites.yml`
-5. Run `ansible-playbook server.yml -e env=<environment> --tags letsencrypt`
+    ```shell
+    $ sudo tail -n 50 /var/log/nginx/error.log
+    ```
+
+3. After fixing the cause, restart Nginx to request the certificate again:
+
+    ```shell
+    $ sudo systemctl restart nginx
+    ```
+
+When changing a site's SSL settings or hosts, run a full provision (`trellis provision <environment>`). The `letsencrypt` tag no longer exists, and provisioning with only `--tags wordpress` or `--tags nginx` can leave the Nginx config invalid.
 
 ### Manual
 
