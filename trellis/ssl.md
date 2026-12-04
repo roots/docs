@@ -76,6 +76,8 @@ Certificates are requested and renewed by Nginx itself, using its [ACME module](
 
 Certificates and keys are stored in `/var/lib/nginx/acme`.
 
+After applying the Nginx config, provisioning waits for each Let's Encrypt site to serve a valid certificate for all of its hosts. If a certificate isn't issued within `acme_certificate_timeout` seconds (default: `120`), provisioning fails and shows the ACME errors from Nginx's error log. See [Troubleshooting Let's Encrypt](#troubleshooting-let-s-encrypt).
+
 #### Key types
 
 Certificate and account keys default to ECDSA P-384, which Let's Encrypt recommends. To change them:
@@ -116,7 +118,7 @@ All you need to do is make sure those DNS records exist and point to the web ser
 If you want "www" subdomains to redirect to your canonical domain, they MUST be included in redirects.
 
 ::: warning Note
-If any host fails Let's Encrypt's verification, no certificate is issued and the site has no HTTPS, but provisioning still succeeds. Make sure every host's DNS points to the server before adding it, and see [Troubleshooting Let's Encrypt](#troubleshooting-let-s-encrypt) if HTTPS stops working.
+If any host fails Let's Encrypt's verification, no certificate is issued and the site has no HTTPS. Make sure every host's DNS points to the server before adding it.
 :::
 
 #### Challenges
@@ -148,7 +150,7 @@ acme_server: https://acme-staging-v02.api.letsencrypt.org/directory
 
 #### Troubleshooting Let's Encrypt
 
-If a site doesn't have a valid certificate:
+If provisioning fails waiting for a certificate, or a site doesn't have a valid certificate:
 
 1. Make sure DNS for every host in the site's `site_hosts` points to the server.
 2. Check the end of Nginx's error log on the server for the reason:
