@@ -1,5 +1,5 @@
 ---
-date_modified: 2025-10-16 10:00
+date_modified: 2026-12-10 12:00
 date_published: 2015-09-06 07:42
 description: Configure SSH keys in Trellis for secure server access. Add keys manually or automatically import SSH keys from GitHub users for team member access.
 title: SSH Key Management in Trellis
@@ -26,7 +26,7 @@ Each Trellis playbook uses a specific SSH user to connect to your remote machine
 
 This page reviews how to configure SSH users for the `server.yml` and `deploy.yml` playbooks. If you are looking for general SSH configuration options, see the [`sshd` role `README.md`](https://github.com/roots/trellis/tree/master/roles/sshd) .
 
-If you will be the only person provisioning and deploying, and your SSH public key is available at `~/.ssh/id_ed25519.pub`, you probably won't need to modify the Trellis defaults for `users`.
+If you will be the only person provisioning and deploying, and your SSH public key is available at `~/.ssh/id_ed25519.pub`, `~/.ssh/id_rsa.pub`, or `~/.ssh/id_mldsa44_ed25519.pub`, you probably won't need to modify the Trellis defaults for `users`. Any of these files that don't exist are skipped.
 
 ## The `users` Dictionary
 
@@ -66,8 +66,9 @@ users:
     groups:
       - sudo
     keys:
-      - "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
-      # - "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
+      - "{{ lookup('file', '~/.ssh/id_mldsa44_ed25519.pub', errors='ignore') }}"
+      - "{{ lookup('file', '~/.ssh/id_rsa.pub', errors='ignore') }}"
+      - "{{ lookup('file', '~/.ssh/id_ed25519.pub', errors='ignore') }}"
       # - https://github.com/username.keys
 
 admin_user: admin
@@ -90,8 +91,9 @@ users:
     groups:
       - "{{ web_group }}"
     keys:
-      - "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
-      # - "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
+      - "{{ lookup('file', '~/.ssh/id_mldsa44_ed25519.pub', errors='ignore') }}"
+      - "{{ lookup('file', '~/.ssh/id_rsa.pub', errors='ignore') }}"
+      - "{{ lookup('file', '~/.ssh/id_ed25519.pub', errors='ignore') }}"
       # - https://github.com/username.keys
 ```
 
@@ -126,17 +128,37 @@ users:
 
 The example above also demonstrates the option of creating `another_user` whose primary group is `some_group`, but who is also in `some_other_group`, and who has public SSH keys for `swalkinshaw`.
 
+## Managed keys
+
+Trellis writes each user's keys (including keys from URLs and, for the `web_user`, from `public_keys/*.pub`) into a managed block in their `authorized_keys` file:
+
+```plaintext
+# BEGIN TRELLIS MANAGED SSH KEYS
+...
+# END TRELLIS MANAGED SSH KEYS
+```
+
+Removing a key from `users` and re-provisioning removes it from the server. Keys added outside the managed block are left alone, and users with no keys are skipped, so provisioning never empties an `authorized_keys` file.
+
 ## Removing keys
 
-Removing a key from the configuration and re-provisioning the server does not remove the key from the server's `authorized_keys` file by default. To reset SSH keys, Trellis supports an opt-in "single use" `reset_user_ssh_keys` variable (as of [#1576](https://github.com/roots/trellis/pull/1576)):
+To remove every key that Trellis doesn't manage, including keys added by hand, use the opt-in "single use" `reset_user_ssh_keys` variable. It replaces each user's `authorized_keys` file with just the managed block:
 
 ```shell
 $ trellis provision --extra-vars reset_user_ssh_keys=true production
 ```
 
-::: tip Note
-This will first replace all keys on the remote with the _first found_ key from your defined users before re-adding the rest. Make sure you have access with the first key listed in your user dictionary before running this _just in case_ the process is interrupted.
+::: warning Upgrading from Trellis v1.34.0 or earlier
+Earlier versions of Trellis added keys outside the managed block. After upgrading, those keys are listed twice (they still work). Provision once with `reset_user_ssh_keys=true` to clean them up.
 :::
+
+::: tip Note
+Make sure you can connect with one of the keys defined for each user before resetting, so you don't lock yourself out.
+:::
+
+## ML-DSA keys
+
+Trellis supports post-quantum `ssh-mldsa44-ed25519` keys (`~/.ssh/id_mldsa44_ed25519.pub`) alongside Ed25519 and RSA keys. Servers need [OpenSSH 10.6](https://www.openssh.org/txt/release-10.6) or later to accept them, which no supported Ubuntu release ships yet (24.04 has 9.6, 26.04 has 10.2). Until then, keep an Ed25519 or RSA key in each user's `keys` as well.
 
 ## Cloning remote repo using SSH agent forwarding
 

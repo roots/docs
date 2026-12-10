@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-11-03 10:00
+date_modified: 2026-12-10 12:00
 date_published: 2015-09-06 07:42
 description: Troubleshoot Trellis installations with debugging tips for Ansible errors, solutions for unresponsive machines, and fixes for common provisioning problems.
 title: Troubleshooting Common Trellis Issues
@@ -115,7 +115,15 @@ If the host key change is unexpected, cautiously consider why the host identific
 
 The `sshd` role may cause your server's SSH client to request stronger host keys from hosts of git repos or composer packages. This could create the [host-key-change](#host-key-change) problem, but this time on your server instead of your local machine. Follow the same remediation steps, but on the server.
 
-Similarly, the `sshd` role may cause your server's SSH client to require stronger [ciphers, kex algorithms, and MACs](https://github.com/roots/trellis/tree/master/roles/sshd#ciphers-kexalgorithms-and-macs) than previously. If your `git clone` or `composer install` connections involve older systems that do not support the stronger protocols, you may need to add more options to `ssh_ciphers_extra`, `ssh_kex_algorithms_extra`, or `ssh_macs_extra`.
+Similarly, the `sshd` role removes weak [algorithms](https://github.com/roots/trellis/tree/master/roles/sshd#algorithms) from your server's SSH client. If your `git clone` or `composer install` connections involve older systems that need one of them, override that option in `ssh_options_custom` (or `sshd_options_custom` for connections to your server). For example, to add a weaker kex algorithm to OpenSSH's defaults:
+
+```yaml
+# group_vars/all/security.yml
+ssh_options_custom:
+  KexAlgorithms: +diffie-hellman-group14-sha1
+```
+
+As of Trellis v1.35.0, these options replace the `ssh_*_extra` and `sshd_*_extra` variables (e.g. `ssh_kex_algorithms_extra`), and provisioning fails if the old variables are still set.
 
 ### Verbose output
 
