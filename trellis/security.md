@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-11-24 00:00
+date_modified: 2026-12-10 12:00
 date_published: 2015-09-06 07:42
 description: Secure Trellis WordPress servers by disabling root SSH login, creating admin users with sudo access, configuring secure password authentication, and hardening WordPress runtime file permissions.
 title: WordPress Security Features in Trellis
@@ -67,7 +67,7 @@ Hardening requires Trellis v1.34.0 or later. Deploys fail on earlier versions wh
 
 For stronger isolation, use a dedicated user instead of `www-data`. The user and group must exist on the server before hardening is enabled — the playbook will fail fast if they don't.
 
-The runtime user must also be a member of `web_group` (`www-data` by default). Deploys run as `web_user` without root, so `.env` and per-release writable paths are made readable and writable by that group instead of being owned by the runtime user. Provisioning fails if the runtime user isn't in the group.
+The runtime user must also be a member of `web_group` (`www-data` by default). Deploys run as `web_user` without root, so `.env` and the contents of writable paths are made readable and writable by that group instead of being owned by the runtime user. Provisioning fails if the runtime user isn't in the group.
 
 Define the user in `group_vars/all/users.yml`:
 
@@ -103,7 +103,7 @@ wordpress_sites:
 Paths are relative to the site root (`/srv/www/example.com`):
 
 - Paths in `current/` are per release. Each deploy makes them writable by `web_group`, including anything created in them during the deploy.
-- All other paths, such as `shared/uploads`, are owned by the runtime user. Provisioning sets these up.
+- All other paths, such as `shared/uploads`, are owned by the runtime user. Provisioning sets up the top-level directory, and each deploy makes anything `web_user` created inside it writable by `web_group`, such as uploads from before hardening was enabled or a restored uploads archive.
 
 Sites using [Acorn](/acorn/docs/installation/) need `current/web/app/cache`, where Acorn compiles Blade views and stores its cache.
 
