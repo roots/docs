@@ -1,5 +1,5 @@
 ---
-date_modified: 2023-01-27 13:17
+date_modified: 2026-12-18 12:00
 date_published: 2022-02-28 22:16
 description: Understand how Trellis leverages Ansible for WordPress automation. Learn key concepts like playbooks, roles, tasks, and variables used for server management.
 title: How Trellis Uses Ansible for WordPress
@@ -28,7 +28,6 @@ provisions a remote (non-dev) server. This playbook assumes you will be
 deploying sites separately and does not attempt to install WordPress.
 * [`deploy.yml`](https://github.com/roots/trellis/blob/master/deploy.yml) - deploys a single site to an environment
 * [`rollback.yml`](https://github.com/roots/trellis/blob/master/deploy.yml) - rolls back a previously deployed release
-* [`xdebug-tunnel.yml`](https://github.com/roots/trellis/blob/master/xdebug-tunnel.yml) - opens or closes the PHP Xdebug tunnel
 
 ## Roles
 Each playbook listed above contains a list of roles to run. A role's main
