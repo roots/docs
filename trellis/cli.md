@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-11-24 00:00
+date_modified: 2026-12-18 12:00
 date_published: 2023-04-05 07:42
 description: Use the Trellis CLI to manage WordPress projects via the `trellis` command. Simplifies provisioning servers, deploying sites, and common Trellis tasks.
 title: Trellis CLI Command-Line Interface
@@ -90,7 +90,6 @@ For subcommand documentation, run `trellis <command> -h`.
 | `valet` | Commands for Laravel Valet |
 | `vault` | Commands for Ansible Vault |
 | `vm` | Commands for managing development virtual machines |
-| `xdebug-tunnel` | Commands for managing Xdebug tunnels |
 
 ## Configuration
 There are four ways to set configuration settings for trellis-cli and they are

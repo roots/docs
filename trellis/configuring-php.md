@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-12-10 12:00
+date_modified: 2026-12-18 12:00
 date_published: 2025-04-01 00:00
 description: Configure PHP settings in Trellis by overriding default values. Adjust memory limits, max execution time, upload sizes, and other PHP directives per site.
 title: Configuring PHP Settings in Trellis
@@ -23,7 +23,7 @@ e.g. to use PHP 8.1: `php_version: "8.1"`
 
 Trellis installs PHP from the [Sury repository](https://deb.sury.org/), and since [#1511](https://github.com/roots/trellis/pull/1511) the PHP role isn't tied to specific versions. Any `php_version` that Sury packages for your Ubuntu release will work, as long as:
 
-* Every extension Trellis installs has a package for that version. This covers the defaults plus `memcached`, `redis` and `xdebug` if you use them. PECL extensions such as `imagick` and `xmlrpc` are often published a few weeks after a new PHP release.
+* Every extension Trellis installs has a package for that version. This covers the defaults plus `memcached` and `redis` if you use them. PECL extensions such as `imagick` and `xmlrpc` are often published a few weeks after a new PHP release.
 * [WP-CLI](https://github.com/wp-cli/wp-cli/releases) supports it. WP-CLI 3.0.1, which Trellis installs, supports up to PHP 8.5.
 
 If you try a newer version, you can help by reporting how it went on [Roots Discourse](https://discourse.roots.io/).
