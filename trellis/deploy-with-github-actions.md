@@ -1,5 +1,5 @@
 ---
-date_modified: 2025-11-16 11:00
+date_modified: 2026-12-26 12:00
 date_published: 2023-04-05 11:00
 description: Deploy Trellis WordPress sites with GitHub Actions using `setup-trellis-cli`.
 title: Deploying Trellis with GitHub Actions
@@ -50,5 +50,17 @@ The setup-trellis-cli repo contains some example workflows including:
 * [Deploy with a Sage-based theme](https://github.com/roots/setup-trellis-cli/blob/main/examples/sage.yml)
 
 These examples are configured to deploy a Trellis site to the production environment when the `main` branch is pushed to. Copy the relevant example to your repo at `.github/workflows/deploy.yml`.
+
+Deploys don't use Ansible Galaxy roles, so the examples turn off installing them. If your workflow is based on an older example, add `galaxy-install: false` so that your deploys are faster and don't fail when Ansible Galaxy is down:
+
+```yaml
+- uses: roots/setup-trellis-cli@v1
+  with:
+    ansible-vault-password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+    galaxy-install: false
+    repo-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+Leave it out if your workflow also runs `trellis provision`, or if your deploy hooks use Galaxy roles.
 
 If you site uses a Sage-based theme, make sure to modify the `cache-dependency-path` to point to the `package-lock.json` file in your theme directory.
