@@ -18,6 +18,7 @@ There are many ways to add private or paid plugins to your Bedrock-based project
 * [SatisPress](https://github.com/cedaro/satispress)
 * [Private Packagist](https://packagist.com/)
 * [Toran Proxy](https://toranproxy.com/)
+* [Private Packages](https://private-packages.com/)
 
 For the purposes of this document we will focus only on the first option: **private Git repositories**. We welcome contributed guides covering these methods or others.
 
