@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-11-23 12:00
+date_modified: 2026-12-27 12:00
 date_published: 2025-10-01 00:00
 description: Use Laravel's Eloquent ORM in WordPress with Acorn. Create models for WordPress posts, users, and custom tables with relationships, scopes, and clean query syntax.
 title: Using Eloquent Models in WordPress
@@ -15,7 +15,13 @@ We recommend referencing the [Laravel docs on Eloquent](https://laravel.com/docs
 
 ## Creating your first model
 
-Since Acorn doesn't include the `make:model` command, you'll need to create model files manually. Create a new PHP file in the `app/Models/` directory with the following structure.
+Use the `make:model` command to create a model:
+
+```shell
+$ wp acorn make:model Post
+```
+
+The new model is an empty class. Add the properties and methods that your WordPress table needs.
 
 ## WordPress post model
 
