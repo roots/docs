@@ -1,5 +1,5 @@
 ---
-date_modified: 2023-08-16 12:45
+date_modified: 2026-12-27 12:00
 date_published: 2015-09-06 07:42
 description: Bedrock treats WordPress core, plugins, and themes as Composer dependencies. Use WP Packages to require plugins and automate updates efficiently.
 title: WordPress Dependencies with Composer
@@ -96,7 +96,7 @@ Under most circumstances, we recommend keeping your main theme as part of your r
 Just like plugins, WP Packages maintains a Composer mirror of the WP theme directory. To require a theme, just use the `wp-theme` namespace:
 
 ```shell
-$ composer require wp-theme/twentytwentythree
+$ composer require wp-theme/ipsum
 ```
 
 ## Recommended resources
