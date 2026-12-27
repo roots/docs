@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-03-10 17:00
+date_modified: 2026-12-26 00:00
 date_published: 2015-11-01 14:32
 description: Enable Ansible Vault in Trellis to encrypt sensitive data in `vault.yml`. Store passwords, API keys, and confidential variables securely in version control.
 title: Ansible Vault for Encrypting Secrets in Trellis
@@ -76,7 +76,7 @@ $ trellis vault view <environment>
 You can edit a vault file in your terminal with the following command:
 
 ```shell
-$ trellis vault edit group_vars/<environment>/vault.yml
+$ trellis vault edit -f group_vars/<environment>/vault.yml
 ```
 
 ## Other vault commands
@@ -98,7 +98,7 @@ Here are a few tips for working with [variables and vault](https://docs.ansible.
 - Each environment has its own `vault.yml` file: `group_vars/<environment>/vault.yml`.
 - There is also one `vault.yml` file applicable to all environments: `group_vars/all/vault.yml`.
 - Variables named with the `vault_` prefix are defined in the `vault.yml` files.
-- To view or edit an encrypted `vault.yml` file, use either `trellis vault view <file>` or `trellis vault edit <file>`. Avoid using the `decrypt` command. Any time you decrypt a file, you risk forgetting to re-encrypt the file before committing changes to your repo. You may want to employ a pre-commit hook ([example](https://reinteractive.com/articles/ansible-best-practices)) for added prevention.
+- To view or edit an encrypted `vault.yml` file, use either `trellis vault view -f <file>` or `trellis vault edit -f <file>`. Avoid using the `decrypt` command. Any time you decrypt a file, you risk forgetting to re-encrypt the file before committing changes to your repo. You may want to employ a pre-commit hook ([example](https://reinteractive.com/articles/ansible-best-practices)) for added prevention.
 
 ## Sharing a project with vault-encrypted files
 
