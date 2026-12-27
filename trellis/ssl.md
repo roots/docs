@@ -1,5 +1,5 @@
 ---
-date_modified: 2026-12-04 12:00
+date_modified: 2026-12-26 00:00
 date_published: 2015-09-06 07:42
 description: Enable HTTPS in Trellis with automatic Let's Encrypt certificates, manually provided SSL certificates, or self-signed certificates for local development.
 title: SSL Certificates in Trellis
@@ -356,7 +356,6 @@ Our HTTPS implementation uses all performance optimizations possible to ensure y
 
 - HTTP/3 support with QUIC (fallback to HTTP/2 and HTTP/1.1 for older browsers)
 - SSL session cache
-- OCSP stapling
 - 1400 byte TLS records
 - Longer keepalives
 
