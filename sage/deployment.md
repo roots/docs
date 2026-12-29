@@ -33,6 +33,16 @@ $ wp acorn optimize
 
 `optimize` writes its caches to Acorn's [storage directory](/acorn/docs/directory-structure/). Run it on every server that handles web requests, as a user that can write to that directory, and make sure WP-CLI and PHP-FPM share the same storage directory. If your host doesn't give you WP-CLI access, or the codebase is read-only after deploy, see [Hosting Acorn](/acorn/docs/hosting/).
 
+::: tip
+On multisite, `optimize` only caches the configuration of the current site. Use `--network` to cache every site:
+
+```shell
+$ wp acorn optimize --network
+```
+
+Sites without cached configuration still work, but take longer to load. `config:clear` and `optimize:clear` clear the cached configuration of every site.
+:::
+
 ## Server configuration
 
 ::: tip Using Trellis or Radicle?
